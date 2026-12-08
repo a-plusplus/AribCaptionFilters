@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{7E2B6C41-3A8D-4F95-9C12-5B8E4A2D9103}</ProjectGuid>
+    <RootNamespace>AribCaptionRenderer</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <BaseClassesDir Condition="'$(BaseClassesDir)'==''">$(ProjectDir)..\..\third_party\Windows-classic-samples\Samples\Win7Samples\multimedia\directshow\baseclasses</BaseClassesDir>
+    <LibAribCaptionDir Condition="'$(LibAribCaptionDir)'==''">$(ProjectDir)..\..\third_party\libaribcaption</LibAribCaptionDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <TargetName>AribCaptionRenderer</TargetName>
+    <TargetExt>.ax</TargetExt>
+    <OutDir>$(ProjectDir)..\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)..\obj\caption\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+    <TargetName>AribCaptionRenderer</TargetName>
+    <TargetExt>.ax</TargetExt>
+    <OutDir>$(ProjectDir)..\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)..\obj\caption\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\common;$(BaseClassesDir);$(LibAribCaptionDir)\include;$(LibAribCaptionDir)\build_x64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ConformanceMode>false</ConformanceMode>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>AribCaptionRenderer.def</ModuleDefinitionFile>
+      <AdditionalLibraryDirectories>$(BaseClassesDir)\$(Platform)\$(Configuration);$(BaseClassesDir)\$(Configuration)\$(Platform);$(BaseClassesDir)\$(Configuration);$(BaseClassesDir);$(LibAribCaptionDir)\build_x64\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>strmbasd.lib;aribcaption.lib;dwrite.lib;d2d1.lib;strmiids.lib;mfuuid.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\common;$(BaseClassesDir);$(LibAribCaptionDir)\include;$(LibAribCaptionDir)\build_x64\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ConformanceMode>false</ConformanceMode>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <Optimization>MaxSpeed</Optimization>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>AribCaptionRenderer.def</ModuleDefinitionFile>
+      <AdditionalLibraryDirectories>$(BaseClassesDir)\$(Platform)\$(Configuration);$(BaseClassesDir)\$(Configuration)\$(Platform);$(BaseClassesDir)\$(Configuration);$(BaseClassesDir);$(LibAribCaptionDir)\build_x64\$(Configuration);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>strmbase.lib;aribcaption.lib;dwrite.lib;d2d1.lib;strmiids.lib;mfuuid.lib;winmm.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AribCaptionRenderer.cpp" />
+    <ClCompile Include="AribDecoder.cpp" />
+    <ClCompile Include="CaptionInputPin.cpp" />
+    <ClCompile Include="SubRenderFrame.cpp" />
+    <ClCompile Include="CaptionLog.cpp" />
+    <ClCompile Include="CaptionGuids.cpp" />
+    <ClCompile Include="dllmain.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AribCaptionRenderer.h" />
+    <ClInclude Include="AribDecoder.h" />
+    <ClInclude Include="CaptionInputPin.h" />
+    <ClInclude Include="SubRenderFrame.h" />
+    <ClInclude Include="CaptionLog.h" />
+    <ClInclude Include="..\common\AribCaptionType.h" />
+    <ClInclude Include="..\common\SubRenderIntf.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="AribCaptionRenderer.def" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetExt>.ax</TargetExt>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>

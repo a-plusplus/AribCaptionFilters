@@ -1,0 +1,54 @@
+# ==============================================================================
+# AribCaptionFilters .gitignore (Windows / MSVC / DirectShow)
+# ==============================================================================
+
+# --- Secrets & Environment ---
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+*.pfx
+
+# --- Build Artifacts & Binaries (MSVC / DirectShow) ---
+*.obj
+*.lib
+*.ax
+*.dll
+*.exe
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.tlog
+*.user
+*.suo
+.vs/
+x64/
+Win32/
+Debug/
+Release/
+obj/
+/dist/
+*.zip
+
+# --- Debug Logs & Flag Files ---
+*.log
+AribCaption.log.enable
+
+# --- Media / Test Streams (Prevent accidental huge commits) ---
+*.ts
+*.m2ts
+*.mp4
+*.mkv
+*.mpg
+*.mpeg
+
+# --- IDE & OS Temporary Files ---
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/

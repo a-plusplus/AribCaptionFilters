@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- StrmBase.vcxproj
+     DirectShow BaseClasses のソース（*.cpp）を直接コンパイルして
+     strmbase.lib / strmbasd.lib を作るための自前プロジェクト。
+
+     理由: Windows-classic-samples 側のプロジェクトは旧形式
+     baseclasses.vcproj（VS2008 形式）で、msbuild / VS2022 では
+     直接ビルドできない。向こうのプロジェクトファイルには依存せず、
+     ソースだけを借りてこちらでビルドする。
+
+     出力先は baseclasses フォルダ内の x64\<Configuration>\ で、
+     AribTsSource.vcxproj のライブラリ検索パスの第 1 候補に一致させる。
+     CRT は AribTsSource 側に合わせて静的リンク（MT / MTd）。
+
+     ※ ビルド設定の注意（2026-11-15 の初回ビルド失敗を受けた修正）:
+       BaseClasses は古いコードなので、適合モード（/permissive-）は
+       必ず切ること。有効だと transip.h の C4596、videoctl.h の
+       C2385/C3244/C3254、文字列リテラルの C2440 が大量に出る。
+       またソースが min/max マクロに依存するため NOMINMAX は
+       定義しないこと（定義すると C3861 になる）。 -->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{3F7A9C1E-5B2D-4E8A-9C6F-1D2B3A4E5F60}</ProjectGuid>
+    <RootNamespace>StrmBase</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <!-- BaseClasses の場所。AribTsSource.vcxproj と同じ既定値・同じ優先順位
+         （コマンドライン /p:BaseClassesDir=... または環境変数が優先）。 -->
+    <BaseClassesDir Condition="'$(BaseClassesDir)'==''">$(ProjectDir)..\third_party\Windows-classic-samples\Samples\Win7Samples\multimedia\directshow\baseclasses</BaseClassesDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <TargetName>strmbasd</TargetName>
+    <OutDir>$(BaseClassesDir)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\strmbase\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <TargetName>strmbase</TargetName>
+    <OutDir>$(BaseClassesDir)\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\strmbase\$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="Shared" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_LIB;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(BaseClassesDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ConformanceMode>false</ConformanceMode>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_LIB;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(BaseClassesDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ConformanceMode>false</ConformanceMode>
+      <Optimization>MaxSpeed</Optimization>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <!-- BaseClasses のソース一式（baseclasses.vcproj の収録ファイルと同じ範囲）。
+       向こうのフォルダに無いファイルがある場合は、その行を外すこと。 -->
+  <ItemGroup>
+    <ClCompile Include="$(BaseClassesDir)\amextra.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\amfilter.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\amvideo.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\arithutil.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\combase.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\cprop.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\ctlutil.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\ddmm.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\dllentry.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\dllsetup.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\mtype.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\outputq.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\perflog.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\pstream.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\pullpin.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\refclock.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\renbase.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\schedule.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\seekpt.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\source.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\strmctl.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\sysclock.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\transfrm.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\transip.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\videoctl.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\vtrans.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\winctrl.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\winutil.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\wxdebug.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\wxlist.cpp" />
+    <ClCompile Include="$(BaseClassesDir)\wxutil.cpp" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>
