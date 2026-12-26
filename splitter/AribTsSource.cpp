@@ -510,7 +510,7 @@ STDMETHODIMP CAribTsSource::Load(LPCOLESTR pszFileName, const AM_MEDIA_TYPE* pmt
     }
 
     AribLog("Load: %ls", pszFileName);
-    AribLog("AribTsSplitter build v35"); // ログで実行中バイナリの版を判別する目印
+    AribLog("AribTsSplitter build v36"); // ログで実行中バイナリの版を判別する目印
     m_ptsDurationValid = false;
     m_captionEnabled.store(true);
     m_currentOffset.store(0);
@@ -592,6 +592,58 @@ HRESULT CAribTsSource::ProbeFile(const std::wstring& path)
         return E_FAIL;
     }
     m_selection = demux.Selection();
+
+    // フェーズ 1b: 録画マージン・前番組・CM 等でファイル先頭の PMT に通常字幕 (0x30..0x37) が
+    // 含まれていないケースに備え、中盤の PMT を追加スキャンして本編の字幕 ES を探す。
+    if (!m_selection.hasCaption && m_fileSizeBytes > 0)
+    {
+        CTsFileReader midReader;
+        if (midReader.Open(path.c_str()))
+        {
+            static constexpr int kProbePercents[] = { 15, 40, 70 };
+            static constexpr int kMaxMidSiPackets = 20000; // 約 3.7MB（通常数百パケットで PAT/PMT 到達）
+            for (int pct : kProbePercents)
+            {
+                const int64_t probeOffset = (m_fileSizeBytes * pct) / 100;
+                if (!midReader.SeekToPacketOffset(probeOffset))
+                {
+                    continue;
+                }
+                CTsDemux midDemux;
+                const BYTE* midPkt = nullptr;
+                int midScanned = 0;
+                while (midScanned < kMaxMidSiPackets && midReader.NextPacket(&midPkt))
+                {
+                    ++midScanned;
+                    if (midDemux.FeedSiPacket(midPkt))
+                    {
+                        break;
+                    }
+                }
+                if (!midDemux.HasSelection())
+                {
+                    midDemux.FinalizeSelection();
+                }
+                if (midDemux.HasSelection() && midDemux.Selection().hasCaption)
+                {
+                    const TsSelection& midSel = midDemux.Selection();
+                    m_selection.hasCaption = true;
+                    m_selection.captionPid = midSel.captionPid;
+                    m_selection.captionComponentTag = midSel.captionComponentTag;
+                    memcpy(m_selection.captionLanguage, midSel.captionLanguage,
+                           sizeof(m_selection.captionLanguage));
+                    AribLog("Probe: late caption found at %d%% (program=%d, PID=0x%04X, tag=0x%02X)",
+                            pct, midSel.programNumber, m_selection.captionPid,
+                            m_selection.captionComponentTag);
+                    break;
+                }
+            }
+            if (!m_selection.hasCaption)
+            {
+                AribLog("Probe: mid-file PMT scan (15%%/40%%/70%%) found no caption ES");
+            }
+        }
+    }
 
     // フェーズ 2: メディアタイプ構築に必要な最初の PES を拾う。
     // （シーケンスヘッダは GOP ごとに繰り返されるので、SI の直後からでも拾える）
